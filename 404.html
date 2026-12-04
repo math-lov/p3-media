@@ -6,12 +6,11 @@
 <meta name="robots" content="noindex">
 <title>Paper 3 · HKDSE English</title>
 <!--
-  A front door, nothing else. The site itself is an Apps Script web app whose
-  own URL cannot be shortened, so this page forwards to it and keeps the link
-  people have to type down to math-lov.github.io/p3-media/.
+  Keep the shared math-lov.github.io/p3-media/ entry point forwarding to
+  Firebase Hosting. Legacy ?page= links are translated to the matching HTML
+  page, preserving the remaining query parameters and fragment.
 
-  Static files in this repository (audio, page images) stay reachable; only the
-  bare root forwards.
+  Audio and page images in this repository stay directly reachable.
 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2317160f%27/%3E%3Ctext x=%2716%27 y=%2721%27 font-family=%27Georgia,serif%27 font-size=%2715%27 fill=%27%23fffdf7%27 text-anchor=%27middle%27%3EP3%3C/text%3E%3C/svg%3E">
 <style>
@@ -49,24 +48,28 @@
     text-decoration: none;
   }
 </style>
-<script>
-  (function () {
-    var target = "https://script.google.com/a/macros/skhbbss.edu.hk/s/AKfycbz3S6G83ar5uv6emJGEJ1JubzqBbHbuzZf722vXBJ1gHx9mhYHA7IBmGxwnOUsN6jpt/exec";
-    /* Keep any ?page=…&y=… the visitor arrived with, so a shared link still
-       lands on the right screen. */
-    var url = target + (location.search || "");
-    var link = document.getElementById("go");
-    if (link) link.href = url;
-    location.replace(url);
-  })();
-</script>
 </head>
 <body>
   <div class="box">
     <p class="kicker">Paper 3 · HKDSE English</p>
     <h1>Opening the site…</h1>
     <p>If nothing happens, use the button below.</p>
-    <a id="go" href="https://script.google.com/a/macros/skhbbss.edu.hk/s/AKfycbz3S6G83ar5uv6emJGEJ1JubzqBbHbuzZf722vXBJ1gHx9mhYHA7IBmGxwnOUsN6jpt/exec">Open Paper 3</a>
+    <a id="go" href="https://p3-site-98257.web.app/">Open Paper 3</a>
   </div>
+<script>
+  (function () {
+    var target = new URL("https://p3-site-98257.web.app/");
+    var params = new URLSearchParams(location.search);
+    var page = params.get("page");
+    var pages = ["index", "practice", "item", "review", "summary", "training", "about", "guide", "guide-zh"];
+    /* Translate shared GAS links to Firebase's individual HTML pages. */
+    if (pages.indexOf(page) !== -1) target.pathname = "/" + page + ".html";
+    params.delete("page");
+    target.search = params.toString();
+    target.hash = location.hash;
+    document.getElementById("go").href = target.href;
+    location.replace(target.href);
+  })();
+</script>
 </body>
 </html>
